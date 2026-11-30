@@ -29,7 +29,6 @@ Do-An-Chuyen-Nganh/
 ├── business/   xử lý nghiệp vụ (các service)
 ├── data/       cơ sở dữ liệu: entity, DbContext, migration, dữ liệu mẫu
 ├── tests/      unit test
-├── landing/    trang giới thiệu tĩnh (index.html, logo, trailer)
 ├── docs/       tài liệu đồ án
 ├── tools/      script chạy, build, test, migrate
 └── AutoPartsManagement.slnx

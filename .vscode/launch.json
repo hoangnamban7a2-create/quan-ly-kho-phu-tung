@@ -31,12 +31,6 @@
             "program": "${workspaceFolder}/desktop/bin/Debug/net10.0-windows/AutoPartsManagement.Desktop.dll",
             "cwd": "${workspaceFolder}/desktop",
             "stopAtEntry": false
-        },
-        {
-            "type": "chrome",
-            "request": "launch",
-            "name": "Open index.html",
-            "file": "${workspaceFolder}/landing/index.html"
         }
     ],
     "compounds": [
