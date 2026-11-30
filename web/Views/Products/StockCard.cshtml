@@ -1,0 +1,114 @@
+@model StockCard
+@{
+    var p = Model.Product;
+    ViewData["Title"] = $"Thẻ kho - {p.PartNumber}";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Phụ tùng</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@p.Id">@p.PartNumber</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Thẻ kho</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="mb-0"><i class="bi bi-journal-text"></i> Thẻ kho</h2>
+        <div class="text-muted">
+            @p.Name · Mã <code>@p.PartNumber</code> · @p.Brand?.Name
+            · Kệ
+            @if (p.Location is { } loc)
+            {
+                <a asp-controller="Locations" asp-action="Detail" asp-route-id="@loc.Id" class="badge bg-dark text-decoration-none">@loc.Code</a>
+            }
+            else
+            {
+                <span>chưa xếp</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex gap-2 d-print-none">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> In thẻ kho</button>
+        <a asp-controller="Imports" asp-action="Create" asp-route-productId="@p.Id" class="btn btn-success"><i class="bi bi-box-arrow-in-down"></i> Nhập</a>
+        <a asp-controller="Exports" asp-action="Create" asp-route-productId="@p.Id" class="btn btn-warning"><i class="bi bi-box-arrow-up"></i> Xuất</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card card-body shadow-sm text-center">
+            <div class="small text-muted">Tồn đầu</div>
+            <div class="fs-4 fw-bold">@Format.Number(Model.OpeningStock)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-body shadow-sm text-center">
+            <div class="small text-muted">Tổng nhập</div>
+            <div class="fs-4 fw-bold text-success">+@Format.Number(Model.TotalIn)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-body shadow-sm text-center">
+            <div class="small text-muted">Tổng xuất / bán</div>
+            <div class="fs-4 fw-bold text-danger">-@Format.Number(Model.TotalOut)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-body shadow-sm text-center">
+            <div class="small text-muted">Tồn hiện tại</div>
+            <div class="fs-4 fw-bold">@Format.Number(p.Stock)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Loại</th>
+                    <th>Chứng từ</th>
+                    <th>Diễn giải</th>
+                    <th class="text-end">Nhập</th>
+                    <th class="text-end">Xuất</th>
+                    <th class="text-end">Tồn</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="table-light">
+                    <td colspan="6" class="fst-italic">Tồn đầu (hàng có sẵn trước khi bắt đầu ghi thẻ kho)</td>
+                    <td class="text-end fw-semibold">@Format.Number(Model.OpeningStock)</td>
+                </tr>
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Chưa có lần nhập / xuất nào.</td></tr>
+                }
+                @foreach (var r in Model.Rows)
+                {
+                    var refText = WarehouseUi.ReferenceText(r.Type, r.ReferenceId);
+                    var refUrl = WarehouseUi.ReferenceUrl(r.Type, r.ReferenceId);
+                    <tr>
+                        <td class="text-nowrap">@Format.DateAndTime(r.At)</td>
+                        <td><span class="badge @WarehouseUi.Badge(r.Type)">@WarehouseUi.Label(r.Type)</span></td>
+                        <td class="text-nowrap">
+                            @if (refUrl != null)
+                            {
+                                <a href="@refUrl" class="text-decoration-none">@refText</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="small">@r.Note</td>
+                        <td class="text-end text-success">@(r.In > 0 ? "+" + Format.Number(r.In) : "")</td>
+                        <td class="text-end text-danger">@(r.Out > 0 ? "-" + Format.Number(r.Out) : "")</td>
+                        <td class="text-end fw-semibold">@Format.Number(r.StockAfter)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

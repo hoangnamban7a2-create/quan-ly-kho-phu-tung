@@ -17,6 +17,42 @@ public static class DbSeeder
             await SeedInitialAsync(db);
 
         await SeedExtraProductsAsync(db);
+        await SeedLocationsAsync(db);
+    }
+
+    /// <summary>
+    /// Tạo vị trí kệ mẫu (mỗi danh mục một khu, 2 tầng kệ) và xếp các phụ tùng chưa có kệ vào khu của danh mục.
+    /// Chỉ chạy khi chưa có vị trí kệ nào.
+    /// </summary>
+    private static async Task SeedLocationsAsync(ApplicationDbContext db)
+    {
+        if (await db.WarehouseLocations.AnyAsync()) return;
+
+        var categories = await db.Categories.OrderBy(c => c.Id).ToListAsync();
+        var products = await db.Products.Where(p => p.LocationId == null).OrderBy(p => p.Id).ToListAsync();
+
+        for (var i = 0; i < categories.Count && i < 26; i++)
+        {
+            var zone = (char)('A' + i);
+            var category = categories[i];
+            var shelves = Enumerable.Range(1, 2)
+                .Select(level => new WarehouseLocation
+                {
+                    Code = $"{zone}-01-{level}",
+                    Zone = $"Khu {zone} - {category.Name}",
+                    Shelf = "01",
+                    Level = level,
+                    CreatedAt = DateTime.Now
+                })
+                .ToList();
+            db.WarehouseLocations.AddRange(shelves);
+
+            var inCategory = products.Where(p => p.CategoryId == category.Id).ToList();
+            for (var j = 0; j < inCategory.Count; j++)
+                inCategory[j].Location = shelves[j % shelves.Count];
+        }
+
+        await db.SaveChangesAsync();
     }
 
     private static async Task SeedInitialAsync(ApplicationDbContext db)

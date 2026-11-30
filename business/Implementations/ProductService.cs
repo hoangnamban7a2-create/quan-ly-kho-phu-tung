@@ -1,5 +1,6 @@
 using AutoPartsManagement.Data.Context;
 using AutoPartsManagement.Data.Models;
+using AutoPartsManagement.Data.Models.Enums;
 using AutoPartsManagement.Services.Common;
 using AutoPartsManagement.Services.Interfaces;
 using AutoPartsManagement.Services.Models;
@@ -21,7 +22,8 @@ public class ProductService : IProductService
         IQueryable<Product> query = _db.Products
             .AsNoTracking()
             .Include(p => p.Category)
-            .Include(p => p.Brand);
+            .Include(p => p.Brand)
+            .Include(p => p.Location);
 
         // --- Tìm kiếm theo tên hoặc mã phụ tùng ---
         if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -87,6 +89,7 @@ public class ProductService : IProductService
             .AsNoTracking()
             .Include(p => p.Category)
             .Include(p => p.Brand)
+            .Include(p => p.Location)
             .FirstOrDefaultAsync(p => p.Id == id);
 
     public async Task<ServiceResult> CreateAsync(Product product)
@@ -102,6 +105,13 @@ public class ProductService : IProductService
 
         _db.Products.Add(product);
         await _db.SaveChangesAsync();
+
+        // Thẻ kho: tồn kho nhập lúc thêm phụ tùng là dòng "Tồn ban đầu"
+        if (product.Stock > 0)
+        {
+            StockLedger.Record(_db, product, product.Stock, StockMovementType.Opening, null);
+            await _db.SaveChangesAsync();
+        }
         return ServiceResult.Success();
     }
 
@@ -128,6 +138,7 @@ public class ProductService : IProductService
         entity.Origin = product.Origin;
         entity.OemNumber = product.OemNumber;
         entity.IsGenuine = product.IsGenuine;
+        entity.LocationId = product.LocationId;
         entity.UpdatedAt = DateTime.Now;
         // Không cập nhật entity.Stock: tồn kho chỉ thay đổi qua nhập / xuất kho.
 
@@ -143,7 +154,8 @@ public class ProductService : IProductService
 
         var hasTransactions =
             await _db.ImportDetails.AnyAsync(d => d.ProductId == id) ||
-            await _db.OrderDetails.AnyAsync(d => d.ProductId == id);
+            await _db.OrderDetails.AnyAsync(d => d.ProductId == id) ||
+            await _db.StockExportDetails.AnyAsync(d => d.ProductId == id);
 
         if (hasTransactions)
         {
@@ -152,7 +164,7 @@ public class ProductService : IProductService
             entity.UpdatedAt = DateTime.Now;
             await _db.SaveChangesAsync();
             return (ServiceResult.Success(
-                $"Phụ tùng \"{entity.Name}\" đã có trong phiếu nhập / đơn hàng nên không xóa hẳn, " +
+                $"Phụ tùng \"{entity.Name}\" đã có trong phiếu nhập / phiếu xuất / đơn hàng nên không xóa hẳn, " +
                 "đã chuyển sang trạng thái Ngừng kinh doanh."), false);
         }
 
@@ -171,6 +183,9 @@ public class ProductService : IProductService
 
         if (!await _db.Brands.AnyAsync(b => b.Id == product.BrandId))
             return ServiceResult.Failure("Hãng sản xuất không hợp lệ.", nameof(Product.BrandId));
+
+        if (product.LocationId.HasValue && !await _db.WarehouseLocations.AnyAsync(l => l.Id == product.LocationId.Value))
+            return ServiceResult.Failure("Vị trí kệ không hợp lệ.", nameof(Product.LocationId));
 
         return ServiceResult.Success();
     }

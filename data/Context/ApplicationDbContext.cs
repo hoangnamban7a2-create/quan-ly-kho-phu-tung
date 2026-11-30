@@ -34,6 +34,10 @@ public class ApplicationDbContext : IdentityDbContext
     public DbSet<ZaloBotConnection> ZaloBotConnections { get; set; }
     public DbSet<ZaloAccountLink> ZaloAccountLinks { get; set; }
     public DbSet<MaintenanceReminder> MaintenanceReminders { get; set; }
+    public DbSet<WarehouseLocation> WarehouseLocations { get; set; }
+    public DbSet<StockExport> StockExports { get; set; }
+    public DbSet<StockExportDetail> StockExportDetails { get; set; }
+    public DbSet<StockMovement> StockMovements { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -60,6 +64,12 @@ public class ApplicationDbContext : IdentityDbContext
 
             entity.Property(p => p.CreatedAt)
                 .HasDefaultValueSql("GETDATE()");
+
+            // Quan hệ: Product -> WarehouseLocation (nhiều-một). Không cho xóa kệ còn hàng (kiểm tra ở service).
+            entity.HasOne(p => p.Location)
+                .WithMany(l => l.Products)
+                .HasForeignKey(p => p.LocationId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         // === Cấu hình bảng Order ===
@@ -213,6 +223,43 @@ public class ApplicationDbContext : IdentityDbContext
             entity.HasIndex(r => r.SentAt);
         });
 
+        // === Kho: vị trí kệ, phiếu xuất kho, thẻ kho ===
+        modelBuilder.Entity<WarehouseLocation>(entity =>
+        {
+            entity.HasIndex(l => l.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<StockExport>(entity =>
+        {
+            entity.Property(e => e.TotalAmount).HasColumnType("decimal(18,2)");
+            entity.HasIndex(e => e.Status);
+        });
+
+        modelBuilder.Entity<StockExportDetail>(entity =>
+        {
+            entity.HasOne(d => d.StockExport)
+                .WithMany(e => e.Details)
+                .HasForeignKey(d => d.StockExportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(d => d.Product)
+                .WithMany()
+                .HasForeignKey(d => d.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(d => d.UnitPrice).HasColumnType("decimal(18,2)");
+        });
+
+        modelBuilder.Entity<StockMovement>(entity =>
+        {
+            // Xóa hẳn sản phẩm thì xóa luôn thẻ kho của nó
+            entity.HasOne(m => m.Product)
+                .WithMany()
+                .HasForeignKey(m => m.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(m => new { m.ProductId, m.CreatedAt });
+        });
+
         // === Đặt tên bảng theo snake_case / quy ước ===
         modelBuilder.Entity<Category>().ToTable("Categories");
         modelBuilder.Entity<Brand>().ToTable("Brands");
@@ -232,5 +279,9 @@ public class ApplicationDbContext : IdentityDbContext
         modelBuilder.Entity<ZaloBotConnection>().ToTable("ZaloBotConnections");
         modelBuilder.Entity<ZaloAccountLink>().ToTable("ZaloAccountLinks");
         modelBuilder.Entity<MaintenanceReminder>().ToTable("MaintenanceReminders");
+        modelBuilder.Entity<WarehouseLocation>().ToTable("WarehouseLocations");
+        modelBuilder.Entity<StockExport>().ToTable("StockExports");
+        modelBuilder.Entity<StockExportDetail>().ToTable("StockExportDetails");
+        modelBuilder.Entity<StockMovement>().ToTable("StockMovements");
     }
 }

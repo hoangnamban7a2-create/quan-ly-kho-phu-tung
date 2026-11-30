@@ -90,11 +90,14 @@ public class ImportService : IImportService
             import.ImportDetails.Add(new ImportDetail { ProductId = l.ProductId, Quantity = l.Quantity, UnitPrice = l.UnitPrice });
         import.TotalAmount = import.ImportDetails.Sum(d => d.Quantity * d.UnitPrice);
 
-        if (receiveNow)
-            ApplyReceive(import, products);
-
         _db.Imports.Add(import);
-        await _db.SaveChangesAsync();
+        await _db.SaveChangesAsync(); // lưu để có mã phiếu (ghi vào thẻ kho)
+
+        if (receiveNow)
+        {
+            ApplyReceive(import, products);
+            await _db.SaveChangesAsync();
+        }
         await tx.CommitAsync();
 
         return (ServiceResult.Success(receiveNow
@@ -149,8 +152,8 @@ public class ImportService : IImportService
             .OrderBy(p => p.Stock).ThenBy(p => p.Name)
             .ToListAsync();
 
-    /// <summary>Cộng tồn kho theo phiếu và chuyển trạng thái sang Đã nhận hàng.</summary>
-    private static void ApplyReceive(Import import, Dictionary<int, Product> products)
+    /// <summary>Cộng tồn kho theo phiếu, ghi thẻ kho và chuyển trạng thái sang Đã nhận hàng.</summary>
+    private void ApplyReceive(Import import, Dictionary<int, Product> products)
     {
         foreach (var d in import.ImportDetails)
         {
@@ -158,6 +161,7 @@ public class ImportService : IImportService
             {
                 p.Stock += d.Quantity;
                 p.UpdatedAt = DateTime.Now;
+                StockLedger.Record(_db, p, d.Quantity, StockMovementType.Import, import.Id);
             }
         }
         import.Status = ImportStatus.Received;

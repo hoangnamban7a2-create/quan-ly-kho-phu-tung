@@ -1,0 +1,27 @@
+@model WarehouseLocation
+@{
+    ViewData["Title"] = "Thêm vị trí kệ";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Vị trí kệ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Thêm vị trí</li>
+    </ol>
+</nav>
+
+<h2 class="mb-3">Thêm vị trí kệ</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Lưu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

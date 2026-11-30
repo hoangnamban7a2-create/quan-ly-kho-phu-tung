@@ -1,0 +1,36 @@
+@model WarehouseLocation
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Code" class="form-label">Mã vị trí <span class="text-danger">*</span></label>
+        <input asp-for="Code" class="form-control text-uppercase" placeholder="Vd: A-01-2" />
+        <span asp-validation-for="Code" class="text-danger small"></span>
+        <div class="form-text">Khu-Kệ-Tầng, in lên nhãn dán ở kệ.</div>
+    </div>
+    <div class="col-md-8 mb-3">
+        <label asp-for="Zone" class="form-label">Khu / dãy <span class="text-danger">*</span></label>
+        <input asp-for="Zone" class="form-control" placeholder="Vd: Khu A - Hệ thống phanh" />
+        <span asp-validation-for="Zone" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Shelf" class="form-label">Kệ</label>
+        <input asp-for="Shelf" class="form-control text-uppercase" placeholder="Vd: 01" />
+        <span asp-validation-for="Shelf" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Level" class="form-label">Tầng</label>
+        <input asp-for="Level" type="number" min="1" max="20" class="form-control" />
+        <span asp-validation-for="Level" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label">Ghi chú</label>
+    <input asp-for="Notes" class="form-control" placeholder="Vd: Hàng nặng, để tầng dưới" />
+    <span asp-validation-for="Notes" class="text-danger small"></span>
+</div>

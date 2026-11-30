@@ -22,17 +22,23 @@ public class ProductsController : Controller
     private readonly ICategoryService _categories;
     private readonly IBrandService _brands;
     private readonly IImageStorage _images;
+    private readonly ILocationService _locations;
+    private readonly IStockCardService _stockCards;
 
     public ProductsController(
         IProductService products,
         ICategoryService categories,
         IBrandService brands,
-        IImageStorage images)
+        IImageStorage images,
+        ILocationService locations,
+        IStockCardService stockCards)
     {
         _products = products;
         _categories = categories;
         _brands = brands;
         _images = images;
+        _locations = locations;
+        _stockCards = stockCards;
     }
 
     // GET: /Products?search=&categoryId=&brandId=&stockStatus=&isActive=&sortBy=&page=
@@ -62,6 +68,14 @@ public class ProductsController : Controller
         return View(product);
     }
 
+    // GET: /Products/StockCard/5  -> thẻ kho: lịch sử nhập, xuất, bán, hoàn kho của phụ tùng
+    public async Task<IActionResult> StockCard(int id)
+    {
+        var card = await _stockCards.GetAsync(id);
+        if (card == null) return NotFound();
+        return View(card);
+    }
+
     // GET: /Products/Create
     [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create()
@@ -75,7 +89,7 @@ public class ProductsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("Name,PartNumber,CategoryId,BrandId,Price,Stock,Description,ImageUrl,WarrantyMonths,IsActive,Origin,OemNumber,IsGenuine")] Product product,
+        [Bind("Name,PartNumber,CategoryId,BrandId,Price,Stock,Description,ImageUrl,WarrantyMonths,IsActive,Origin,OemNumber,IsGenuine,LocationId")] Product product,
         IFormFile? imageFile)
     {
         ValidateImage(imageFile);
@@ -109,7 +123,7 @@ public class ProductsController : Controller
         var product = await _products.GetByIdAsync(id);
         if (product == null) return NotFound();
 
-        await LoadDropdownsAsync(product.CategoryId, product.BrandId);
+        await LoadDropdownsAsync(product.CategoryId, product.BrandId, product.LocationId);
         return View(product);
     }
 
@@ -120,7 +134,7 @@ public class ProductsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int id,
-        [Bind("Id,Name,PartNumber,CategoryId,BrandId,Price,Description,ImageUrl,WarrantyMonths,IsActive,Origin,OemNumber,IsGenuine")] Product product,
+        [Bind("Id,Name,PartNumber,CategoryId,BrandId,Price,Description,ImageUrl,WarrantyMonths,IsActive,Origin,OemNumber,IsGenuine,LocationId")] Product product,
         IFormFile? imageFile)
     {
         if (id != product.Id) return BadRequest();
@@ -192,15 +206,17 @@ public class ProductsController : Controller
             ModelState.AddModelError("imageFile", error);
     }
 
-    private async Task LoadDropdownsAsync(int? categoryId = null, int? brandId = null)
+    private async Task LoadDropdownsAsync(int? categoryId = null, int? brandId = null, int? locationId = null)
     {
+        var locations = (await _locations.GetAllAsync()).Select(l => l.Location);
+        ViewBag.Locations = new SelectList(locations.Select(l => new { l.Id, Text = $"{l.Code} – {l.Zone}" }), "Id", "Text", locationId);
         ViewBag.Categories = new SelectList(await _categories.GetAllAsync(), nameof(Category.Id), nameof(Category.Name), categoryId);
         ViewBag.Brands = new SelectList(await _brands.GetAllAsync(), nameof(Brand.Id), nameof(Brand.Name), brandId);
     }
 
     private async Task<IActionResult> FormViewAsync(Product product)
     {
-        await LoadDropdownsAsync(product.CategoryId, product.BrandId);
+        await LoadDropdownsAsync(product.CategoryId, product.BrandId, product.LocationId);
         return View(product);
     }
 }

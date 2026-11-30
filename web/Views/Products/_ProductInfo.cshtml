@@ -20,6 +20,19 @@
     <dt class="col-sm-4">Tồn kho</dt>
     <dd class="col-sm-8"><partial name="_StockBadge" model="Model.Stock" /></dd>
 
+    <dt class="col-sm-4">Vị trí kệ</dt>
+    <dd class="col-sm-8">
+        @if (Model.Location is { } loc)
+        {
+            <a asp-controller="Locations" asp-action="Detail" asp-route-id="@loc.Id" class="badge bg-dark text-decoration-none">@loc.Code</a>
+            <span class="small text-muted">@loc.Zone</span>
+        }
+        else
+        {
+            <span class="text-muted">Chưa xếp kệ</span>
+        }
+    </dd>
+
     <dt class="col-sm-4">Danh mục</dt>
     <dd class="col-sm-8">@Model.Category?.Name</dd>
 

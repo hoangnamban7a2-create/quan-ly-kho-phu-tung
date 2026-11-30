@@ -90,6 +90,10 @@ public class OrderService : IOrderService
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();   // lưu để có mã đơn
 
+        // Thẻ kho: mỗi món bán ra là một dòng giảm tồn, gắn với mã đơn
+        foreach (var (productId, qty) in wanted)
+            StockLedger.Record(_db, products[productId], -qty, StockMovementType.Sale, order.Id);
+
         // Báo cho Admin: đơn mới + sản phẩm vừa rơi xuống mức sắp hết / hết hàng
         _db.Notifications.Add(NewOrderNotification(order, customer, products));
         foreach (var (productId, qty) in wanted)
@@ -273,6 +277,7 @@ public class OrderService : IOrderService
             {
                 p.Stock += d.Quantity;
                 p.UpdatedAt = DateTime.Now;
+                StockLedger.Record(_db, p, d.Quantity, StockMovementType.SaleCancelled, order.Id);
             }
         }
     }

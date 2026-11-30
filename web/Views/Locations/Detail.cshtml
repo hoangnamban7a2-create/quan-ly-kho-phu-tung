@@ -1,0 +1,109 @@
+@model WarehouseLocation
+@{
+    ViewData["Title"] = $"Kệ {Model.Code}";
+    var unassigned = ViewData["Unassigned"] as List<Product> ?? new();
+    var products = Model.Products.OrderBy(p => p.Name).ToList();
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Vị trí kệ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Code</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="mb-0"><span class="badge bg-dark">@Model.Code</span> @Model.Zone</h2>
+        <div class="text-muted">
+            Kệ @(Model.Shelf ?? "—") · Tầng @(Model.Level?.ToString() ?? "—")
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <span>· @Model.Notes</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex gap-2 d-print-none">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> In danh sách kiểm kê</button>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Sửa</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Xóa vị trí @Model.Code?');">
+            <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Xóa</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">
+                Phụ tùng trên kệ (@products.Count mặt hàng · @Format.Number(products.Sum(p => p.Stock)) sản phẩm)
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Phụ tùng</th>
+                            <th>Hãng</th>
+                            <th class="text-center">Tồn trên hệ thống</th>
+                            <th class="text-center d-none d-print-table-cell" style="width:140px">Đếm thực tế</th>
+                            <th class="d-print-none"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (products.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">Kệ đang trống.</td></tr>
+                        }
+                        @foreach (var p in products)
+                        {
+                            <tr class="@(p.IsActive ? "" : "text-muted")">
+                                <td>
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" class="fw-semibold text-decoration-none">@p.Name</a>
+                                    <div class="small text-muted">Mã: @p.PartNumber @(p.IsActive ? "" : "· Ngừng kinh doanh")</div>
+                                </td>
+                                <td>@p.Brand?.Name</td>
+                                <td class="text-center"><partial name="~/Views/Products/_StockBadge.cshtml" model="p.Stock" /></td>
+                                <td class="d-none d-print-table-cell"></td>
+                                <td class="text-end text-nowrap d-print-none">
+                                    <a asp-controller="Products" asp-action="StockCard" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary" title="Thẻ kho"><i class="bi bi-journal-text"></i></a>
+                                    <form asp-action="Unassign" method="post" class="d-inline" onsubmit="return confirm('Bỏ phụ tùng này khỏi kệ?');">
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="hidden" name="locationId" value="@Model.Id" />
+                                        <button class="btn btn-sm btn-outline-danger" title="Bỏ khỏi kệ"><i class="bi bi-x-lg"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-print-none">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Xếp phụ tùng vào kệ này</div>
+            <div class="card-body">
+                @if (unassigned.Count == 0)
+                {
+                    <p class="text-muted mb-2">Tất cả phụ tùng đang kinh doanh đều đã có kệ.</p>
+                    <p class="small text-muted mb-0">Muốn chuyển một phụ tùng sang kệ này: mở trang sửa phụ tùng và chọn lại vị trí kệ.</p>
+                }
+                else
+                {
+                    <form asp-action="Assign" method="post">
+                        <input type="hidden" name="locationId" value="@Model.Id" />
+                        <select name="productId" class="form-select mb-2" required>
+                            <option value="">-- Phụ tùng chưa có kệ (@unassigned.Count) --</option>
+                            @foreach (var p in unassigned)
+                            {
+                                <option value="@p.Id">@p.PartNumber – @p.Name</option>
+                            }
+                        </select>
+                        <button class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Xếp vào @Model.Code</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

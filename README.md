@@ -54,7 +54,7 @@ Trang quản trị dùng **menu dọc bên trái** chia nhóm (trên điện tho
 | Nhóm | Chức năng |
 |---|---|
 | Bán hàng | Tổng quan doanh thu, xử lý đơn hàng, Hộp thư (trả lời khách, liên kết Zalo cho khách) |
-| Kho hàng | Phụ tùng, nhập kho (tự cộng tồn), danh mục, hãng sản xuất, nhà cung cấp |
+| Kho hàng | Phụ tùng, nhập kho (tự cộng tồn), xuất kho (kiểm tra đủ tồn rồi trừ), vị trí kệ (Khu-Kệ-Tầng, in danh sách kiểm kê), thẻ kho từng phụ tùng, danh mục, hãng sản xuất, nhà cung cấp |
 | Khách hàng | Tài khoản (sửa, đặt lại mật khẩu, khóa, xóa), thông báo (đơn mới, sắp hết hàng, khách cần hỗ trợ) |
 | Bot và Zalo | Cấu hình bot (tên, xưng hô, giọng điệu, emoji, giờ làm việc, chính sách, FAQ, bật/tắt AI), kết nối Zalo, chạy nhắc bảo dưỡng |
 
@@ -113,7 +113,6 @@ Do-An-Chuyen-Nganh/
 │   ├── Migrations/      lịch sử thay đổi CSDL
 │   └── Seed/            dữ liệu mẫu
 ├── tests/               AutoPartsManagement.Tests (xUnit)
-├── landing/             trang giới thiệu tĩnh
 ├── docs/                tài liệu đồ án
 ├── tools/               script PowerShell: build, chạy, test, cập nhật CSDL
 └── AutoPartsManagement.slnx
@@ -126,7 +125,8 @@ Tên project (`.csproj`) và namespace vẫn là `AutoPartsManagement.*`, chỉ 
 | # | Luồng | Đi qua |
 |---|---|---|
 | 1 | Khách đặt hàng trên web | `CheckoutController` → `OrderService.PlaceOrderAsync` (kiểm tra tồn kho, trừ kho, tạo đơn và thông báo trong một transaction) |
-| 2 | Admin nhập kho | `ImportsController` → `ImportService` (cộng tồn kho theo phiếu nhập) |
+| 2 | Admin nhập kho | `ImportsController` → `ImportService` (cộng tồn kho theo phiếu nhập, ghi thẻ kho) |
+| 2b | Admin xuất kho | `ExportsController` → `ExportService` (kiểm tra đủ tồn, trừ kho, ghi thẻ kho, báo sắp hết hàng) |
 | 3 | Khách chat trên web | `ChatController` → `ChatAssistant` → đoán bệnh (`CarDiagnosis`) / chốt đơn (`ChatOrderFlow`) / Claude hoặc câu trả lời mẫu |
 | 4 | Tin nhắn Zalo đến | `/zalo/webhook` → `ZaloController` → `ZaloBot` (gom tin, "đang soạn tin", trả lời tin nhắc) → dùng chung `ChatAssistant` |
 | 5 | Nhắc bảo dưỡng | `ZaloReminderJob` (9:00 mỗi ngày) → `ZaloCareService.PlanRemindersAsync` → quy tắc `ZaloCare` → `ZaloReminderSender` gửi Zalo |
@@ -137,6 +137,7 @@ Tên project (`.csproj`) và namespace vẫn là `AutoPartsManagement.*`, chỉ 
 |---|---|
 | Hàng hóa | `Categories`, `Brands`, `Products` |
 | Nhập hàng | `Suppliers`, `Imports`, `ImportDetails` |
+| Kho | `WarehouseLocations` (vị trí kệ), `StockExports`, `StockExportDetails` (phiếu xuất), `StockMovements` (thẻ kho) |
 | Bán hàng | `Customers`, `Orders`, `OrderDetails` |
 | Bảo dưỡng xe | `UserVehicles`, `MaintenanceRecords`, `MaintenanceReminders` |
 | Chatbot | `BotSettings`, `Faqs`, `ChatConversations`, `ConversationMessages` |
@@ -240,11 +241,12 @@ Tóm tắt (chi tiết ở [docs/zalo-bot.md](docs/zalo-bot.md)):
 dotnet test tests
 ```
 
-171 ca kiểm thử (xUnit, CSDL InMemory nên không đụng tới SQL Server thật), gồm:
+183 ca kiểm thử (xUnit, CSDL InMemory nên không đụng tới SQL Server thật), gồm:
 
 | Nhóm | Kiểm tra |
 |---|---|
 | Đơn hàng, nhập kho | Đặt hàng, trừ và hoàn tồn kho, hủy đơn, nhập kho cộng tồn, thông báo sắp hết hàng |
+| Xuất kho, vị trí kệ, thẻ kho | Xuất ngay / chờ xuất, không xuất quá tồn, chỉ trừ kho 1 lần, hủy phiếu; mã kệ không trùng, không xóa kệ còn hàng; thẻ kho ghi đủ nhập, xuất, bán, hoàn kho và khớp tồn hiện tại |
 | Tổng quan | Doanh thu, thống kê |
 | Bảo dưỡng | Lịch 11 hạng mục, quá hạn / sắp đến hạn, cập nhật số km |
 | Chăm sóc xe | Đoán bệnh theo triệu chứng, ước tính ngày tới hạn, quy tắc chỉ nhắc một lần, giới hạn mỗi tuần, khung giờ gửi |

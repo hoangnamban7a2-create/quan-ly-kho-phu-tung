@@ -1,0 +1,95 @@
+@model PagedResult<StockExport>
+@using AutoPartsManagement.Data.Models.Enums
+@{
+    ViewData["Title"] = "Xuất kho";
+    var current = ViewData["Status"] as ExportStatus?;
+    var reason = ViewData["Reason"] as ExportReason?;
+    var counts = ViewData["Counts"] as Dictionary<ExportStatus, int> ?? new();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0"><i class="bi bi-box-arrow-up"></i> Xuất kho</h2>
+    <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg"></i> Tạo phiếu xuất</a>
+</div>
+
+<p class="text-muted">
+    Phiếu xuất dùng cho hàng ra khỏi kho <b>ngoài đơn bán online</b>: bán tại quầy, xuất cho xưởng sửa chữa, đổi bảo hành,
+    hàng hỏng, trả nhà cung cấp. Đơn hàng trên web / chat / Zalo tự trừ kho, không cần lập phiếu xuất.
+</p>
+
+<ul class="nav nav-pills mb-3 gap-1 flex-wrap">
+    <li class="nav-item">
+        <a class="nav-link @(current == null ? "active" : "")" asp-action="Index" asp-route-reason="@reason">
+            Tất cả <span class="badge bg-light text-dark ms-1">@counts.Values.Sum()</span>
+        </a>
+    </li>
+    @foreach (var s in Enum.GetValues<ExportStatus>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(current == s ? "active" : "")" asp-action="Index" asp-route-status="@s" asp-route-reason="@reason">
+                @WarehouseUi.Label(s) <span class="badge @WarehouseUi.Badge(s) ms-1">@(counts.GetValueOrDefault(s))</span>
+            </a>
+        </li>
+    }
+</ul>
+
+<form method="get" asp-action="Index" class="card card-body shadow-sm mb-3">
+    <input type="hidden" name="status" value="@current" />
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small mb-1">Lý do xuất</label>
+            <select name="reason" class="form-select">
+                <option value="">-- Tất cả --</option>
+                @foreach (var r in Enum.GetValues<ExportReason>())
+                {
+                    <option value="@r" selected="@(reason == r)">@WarehouseUi.Label(r)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Lọc</button>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Ngày lập</th>
+                    <th>Lý do</th>
+                    <th>Người nhận</th>
+                    <th class="text-center">Số mặt hàng</th>
+                    <th class="text-center">Tổng SL</th>
+                    <th class="text-end">Giá trị</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">Chưa có phiếu xuất nào.</td></tr>
+                }
+                @foreach (var e in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@WarehouseUi.Code(e.Id)</td>
+                        <td class="text-nowrap">@Format.DateAndTime(e.ExportDate)</td>
+                        <td>@WarehouseUi.Label(e.Reason)</td>
+                        <td>@(e.Receiver ?? "—")</td>
+                        <td class="text-center">@e.Details.Count</td>
+                        <td class="text-center">@Format.Number(e.Details.Sum(d => d.Quantity))</td>
+                        <td class="text-end text-nowrap fw-semibold">@Format.Money(e.TotalAmount)</td>
+                        <td class="text-center"><span class="badge @WarehouseUi.Badge(e.Status)">@WarehouseUi.Label(e.Status)</span></td>
+                        <td class="text-end"><a asp-action="Detail" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Xem</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />

@@ -91,6 +91,15 @@
         </div>
 
         <div class="mb-3">
+            <label asp-for="LocationId" class="form-label">Vị trí kệ trong kho</label>
+            <select asp-for="LocationId" asp-items="(SelectList)ViewBag.Locations" class="form-select">
+                <option value="">-- Chưa xếp kệ --</option>
+            </select>
+            <div class="form-text">Nơi để hàng trong kho (Khu-Kệ-Tầng). Quản lý danh sách kệ ở menu <a asp-controller="Locations" asp-action="Index">Vị trí kệ</a>.</div>
+            <span asp-validation-for="LocationId" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
             <label asp-for="Description" class="form-label">Mô tả</label>
             <textarea asp-for="Description" class="form-control" rows="4" placeholder="Thông số, dòng xe tương thích..."></textarea>
             <span asp-validation-for="Description" class="text-danger small"></span>

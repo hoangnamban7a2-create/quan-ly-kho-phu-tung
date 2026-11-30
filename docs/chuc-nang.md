@@ -13,6 +13,9 @@ Tiền tố đường dẫn: `Web/` = thư mục `web/`, `Svc/` = thư mục `bu
 | Thương hiệu | `BrandsController.cs`, `Views/Brands` | `BrandService.cs` | `Brand.cs` |
 | Nhà cung cấp | `SuppliersController.cs`, `Views/Suppliers` | `SupplierService.cs` | `Supplier.cs` |
 | Nhập hàng | `ImportsController.cs`, `Views/Imports` | `ImportService.cs` | `Import.cs`, `ImportDetail.cs` |
+| Xuất kho | `ExportsController.cs`, `Views/Exports` | `ExportService.cs` | `StockExport.cs`, `StockExportDetail.cs` |
+| Vị trí kệ kho | `LocationsController.cs`, `Views/Locations` | `LocationService.cs` | `WarehouseLocation.cs`, `Product.LocationId` |
+| Thẻ kho (lịch sử nhập / xuất / bán của từng phụ tùng) | `ProductsController.StockCard`, `Views/Products/StockCard.cshtml` | `StockCardService.cs`, `Common/StockLedger.cs` (ghi thẻ kho ở Nhập kho, Xuất kho, Đặt / hủy đơn, Thêm phụ tùng) | `StockMovement.cs` |
 | Đơn hàng | `OrdersController.cs`, `Views/Orders` | `OrderService.cs` | `Order.cs`, `OrderDetail.cs`, `Customer.cs` |
 | Thông báo | `NotificationsController.cs`, `Views/Notifications` | `NotificationService.cs` | `Notification.cs` |
 | Hộp thư nhân viên (hội thoại chat) | `InboxController.cs`, `Views/Inbox` | `ConversationService.cs` | `ChatConversation.cs`, `ConversationMessage.cs` |
@@ -53,6 +56,7 @@ Tiền tố đường dẫn: `Web/` = thư mục `web/`, `Svc/` = thư mục `bu
 | `MaintenanceServiceTests.cs` | `MaintenanceService` |
 | `NotificationTests.cs` | `NotificationService` |
 | `BotSettingServiceTests.cs` | `BotSettingService` |
+| `WarehouseTests.cs` | `ExportService`, `LocationService`, `StockCardService` |
 
 ## Thêm chức năng mới — làm theo thứ tự
 

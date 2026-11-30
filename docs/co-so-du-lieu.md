@@ -13,6 +13,10 @@ erDiagram
     Supplier ||--o{ Import : "cung cấp"
     Import ||--o{ ImportDetail : "gồm"
     Product ||--o{ ImportDetail : "được nhập"
+    WarehouseLocation ||--o{ Product : "chứa"
+    StockExport ||--o{ StockExportDetail : "gồm"
+    Product ||--o{ StockExportDetail : "được xuất"
+    Product ||--o{ StockMovement : "thẻ kho"
     Customer ||--o{ Order : "đặt"
     Order ||--o{ OrderDetail : "gồm"
     Product ||--o{ OrderDetail : "được bán"
@@ -24,6 +28,7 @@ erDiagram
 |---|---|
 | Hàng hoá | `Categories`, `Brands`, `Products` |
 | Nhập hàng | `Suppliers`, `Imports`, `ImportDetails` |
+| Kho | `WarehouseLocations` (vị trí kệ, mã Khu-Kệ-Tầng), `StockExports` + `StockExportDetails` (phiếu xuất kho), `StockMovements` (thẻ kho: mỗi lần tồn kho thay đổi là một dòng, lưu số tăng/giảm và tồn sau thay đổi) |
 | Bán hàng | `Customers`, `Orders`, `OrderDetails` |
 | Bảo dưỡng xe | `UserVehicles`, `MaintenanceRecords` |
 | Thông báo | `Notifications` |
@@ -44,3 +49,8 @@ Chi tiết cột xem trong `data/Models/`.
 | `AddNotifications` | Bảng thông báo |
 | `AddBotSettings` | Cấu hình chatbot |
 | `AddChatbot` | Lưu hội thoại chatbot |
+| `AddZaloChannel`, `AddZaloBotConnection`, `AddZaloChatLink` | Bot Zalo: kênh hội thoại, kết nối bot, link "Chat qua Zalo" |
+| `AddBusinessHours` | Giờ làm việc của nhân viên |
+| `RenameShopToHAuto` | Đổi tên cửa hàng thành H AUTO |
+| `AddZaloCare` | Liên kết Zalo với tài khoản, lịch sử nhắc bảo dưỡng |
+| `AddWarehouseLocationsExports` | Vị trí kệ kho, phiếu xuất kho, thẻ kho |

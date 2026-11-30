@@ -44,6 +44,9 @@ builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 builder.Services.AddScoped<IImportService, ImportService>();
+builder.Services.AddScoped<IExportService, ExportService>();         // phiếu xuất kho
+builder.Services.AddScoped<ILocationService, LocationService>();     // vị trí kệ kho
+builder.Services.AddScoped<IStockCardService, StockCardService>();   // thẻ kho
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IBotSettingService, BotSettingService>(); // cấu hình trợ lý chat

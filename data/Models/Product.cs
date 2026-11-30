@@ -57,9 +57,14 @@ public class Product
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Vị trí kệ trong kho. Null = chưa xếp kệ.</summary>
+    [Display(Name = "Vị trí kệ")]
+    public int? LocationId { get; set; }
+
     // Navigation properties
     public virtual Category? Category { get; set; }
     public virtual Brand? Brand { get; set; }
+    public virtual WarehouseLocation? Location { get; set; }
     public virtual ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
     public virtual ICollection<ImportDetail> ImportDetails { get; set; } = new List<ImportDetail>();
 }

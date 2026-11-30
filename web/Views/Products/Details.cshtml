@@ -35,6 +35,8 @@
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-pencil"></i> Sửa</a>
             <a asp-controller="Imports" asp-action="Create" asp-route-productId="@Model.Id" class="btn btn-success"><i class="bi bi-box-arrow-in-down"></i> Nhập thêm hàng</a>
+            <a asp-controller="Exports" asp-action="Create" asp-route-productId="@Model.Id" class="btn btn-warning"><i class="bi bi-box-arrow-up"></i> Xuất kho</a>
+            <a asp-action="StockCard" asp-route-id="@Model.Id" class="btn btn-outline-dark"><i class="bi bi-journal-text"></i> Thẻ kho</a>
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Xóa</a>
         }
         <a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a>
