@@ -306,21 +306,9 @@
     }, 3000);
 
     // ===== Nút "Chat qua Zalo" =====
-    // Điện thoại: link https://zalo.me/... tự mở app Zalo.
-    // Máy tính: link zalo.me mở trên trình duyệt bắt đăng nhập Zalo Web bằng mã QR, nên mở thẳng app Zalo PC
-    // bằng link zalo://zalo.me/... (Zalo PC đăng ký sẵn kiểu link này khi cài). Máy chưa cài Zalo PC
-    // thì hiện thêm link "Mở bằng Zalo Web" để khách tự chọn (không tự mở, tránh mở trùng khi trình duyệt đang hỏi).
-    // Cũng dùng cho nút "Mở Zalo" ở trang Xe của tôi (data-zalo-open).
-    var zaloWeb = root.querySelector('[data-chat-zalo-web]');
-    document.querySelectorAll('[data-chat-zalo], [data-zalo-open]').forEach(function (zaloLink) {
-        zaloLink.addEventListener('click', function (e) {
-            var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-            var web = zaloLink.href;
-            if (mobile || !/^https:\/\/([a-z0-9-]+\.)*zalo\.me\//i.test(web)) return; // để trình duyệt mở link như thường
-
-            e.preventDefault();
-            window.location.href = web.replace(/^https:\/\//i, 'zalo://');
-            if (zaloWeb && zaloLink.hasAttribute('data-chat-zalo')) zaloWeb.hidden = false;
-        });
-    });
+    // Không chặn cú bấm: thẻ <a> có target="_blank" nên trình duyệt mở link https://zalo.me/... trong tab mới.
+    // Trước đây máy tính đổi link sang zalo://zalo.me/... để bật Zalo PC, nhưng Zalo PC chỉ mở app lên
+    // mà không vào đúng khung chat của bot. Trang zalo.me có sẵn nút mở app Zalo, bấm là vào thẳng bot.
+    // Điện thoại: link https://zalo.me/... tự mở app Zalo như bình thường.
+    // Áp dụng cho cả nút "Chat qua Zalo" ở khung chat và nút "Mở Zalo" ở trang Xe của tôi.
 })();
