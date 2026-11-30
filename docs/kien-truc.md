@@ -29,6 +29,7 @@ Do-An-Chuyen-Nganh/
 ├── business/   xử lý nghiệp vụ (các service)
 ├── data/       cơ sở dữ liệu: entity, DbContext, migration, dữ liệu mẫu
 ├── tests/      unit test
+├── database/   script SQL tạo cơ sở dữ liệu
 ├── docs/       tài liệu đồ án
 ├── tools/      script chạy, build, test, migrate
 └── AutoPartsManagement.slnx

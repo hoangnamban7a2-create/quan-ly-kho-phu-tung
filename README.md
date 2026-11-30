@@ -6,6 +6,18 @@ H AUTO không chỉ bán phụ tùng mà còn **chăm sóc xe cho khách**. Hệ
 
 ---
 
+## Demo online
+
+| | |
+|---|---|
+| Địa chỉ | **(cập nhật sau khi deploy)** `https://<tên-web>.azurewebsites.net` |
+| Quản trị (Admin) | `admin` / `Admin@123` |
+| Khách hàng (User) | `user` / `User@123` |
+
+Dữ liệu mẫu (42 phụ tùng, danh mục, hãng, nhà cung cấp, vị trí kệ) được tạo tự động khi web chạy lần đầu. Cách triển khai: [docs/trien-khai.md](docs/trien-khai.md).
+
+---
+
 ## Mục lục
 
 1. [Tính năng nổi bật](#tính-năng-nổi-bật)
@@ -113,6 +125,7 @@ Do-An-Chuyen-Nganh/
 │   ├── Migrations/      lịch sử thay đổi CSDL
 │   └── Seed/            dữ liệu mẫu
 ├── tests/               AutoPartsManagement.Tests (xUnit)
+├── database/            script SQL tạo cơ sở dữ liệu
 ├── docs/                tài liệu đồ án
 ├── tools/               script PowerShell: build, chạy, test, cập nhật CSDL
 └── AutoPartsManagement.slnx
@@ -145,7 +158,7 @@ Tên project (`.csproj`) và namespace vẫn là `AutoPartsManagement.*`, chỉ 
 | Thông báo | `Notifications` |
 | Tài khoản | các bảng `AspNet*` của ASP.NET Identity |
 
-Sơ đồ quan hệ và lịch sử migration: [docs/co-so-du-lieu.md](docs/co-so-du-lieu.md).
+Sơ đồ quan hệ và lịch sử migration: [docs/co-so-du-lieu.md](docs/co-so-du-lieu.md). Script SQL tạo toàn bộ bảng: [database/AutoPartsManagementDb.sql](database/AutoPartsManagementDb.sql) (xem [database/README.md](database/README.md)).
 
 ## Cài đặt và chạy
 
@@ -299,6 +312,7 @@ dotnet test tests
 | [docs/chuc-nang.md](docs/chuc-nang.md) | Mỗi chức năng nằm ở file nào |
 | [docs/co-so-du-lieu.md](docs/co-so-du-lieu.md) | Sơ đồ quan hệ, lịch sử migration |
 | [docs/huong-dan-chay.md](docs/huong-dan-chay.md) | Cài đặt, chạy, script trong `tools/` |
+| [docs/trien-khai.md](docs/trien-khai.md) | Đưa web lên Internet (Azure App Service + Azure SQL) |
 | [docs/zalo-bot.md](docs/zalo-bot.md) | Bot Zalo, liên kết tài khoản, nhắc bảo dưỡng |
 
 ## Thành viên nhóm
