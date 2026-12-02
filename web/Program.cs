@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AutoPartsManagement.Data.Context;
@@ -23,6 +24,15 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddErrorDescriber<VietnameseIdentityErrorDescriber>() // thông báo lỗi tiếng Việt
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+
+// Khi chạy trên hosting: lưu khóa mã hóa (cookie đăng nhập, Bot Token Zalo) vào thư mục App_Data/keys,
+// để web khởi động lại (hosting tự tái chế ứng dụng) không làm mất đăng nhập và token đã mã hóa.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys")))
+        .SetApplicationName("HAuto");
+}
 
 // Admin khóa tài khoản / đặt lại mật khẩu thì phiên đăng nhập cũ của tài khoản đó hết hiệu lực trong vòng 1 phút
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));

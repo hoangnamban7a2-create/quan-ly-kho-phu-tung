@@ -10,7 +10,7 @@ H AUTO không chỉ bán phụ tùng mà còn **chăm sóc xe cho khách**. Hệ
 
 | | |
 |---|---|
-| Địa chỉ | **(cập nhật sau khi deploy)** `https://<tên-web>.azurewebsites.net` |
+| Địa chỉ | https://hoang2380600744-001-site1.htempurl.com |
 | Quản trị (Admin) | `admin` / `Admin@123` |
 | Khách hàng (User) | `user` / `User@123` |
 

@@ -18,6 +18,25 @@ public static class DbSeeder
 
         await SeedExtraProductsAsync(db);
         await SeedLocationsAsync(db);
+        await SeedProductImagesAsync(db);
+    }
+
+    /// <summary>
+    /// Gắn ảnh cho phụ tùng mẫu chưa có ảnh (theo mã phụ tùng). Không đụng tới phụ tùng đã có ảnh.
+    /// </summary>
+    private static async Task SeedProductImagesAsync(ApplicationDbContext db)
+    {
+        var products = await db.Products.Where(p => p.ImageUrl == null).ToListAsync();
+        var changed = false;
+        foreach (var p in products)
+        {
+            if (ProductImages.ByPartNumber.TryGetValue(p.PartNumber, out var url))
+            {
+                p.ImageUrl = url;
+                changed = true;
+            }
+        }
+        if (changed) await db.SaveChangesAsync();
     }
 
     /// <summary>

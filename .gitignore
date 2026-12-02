@@ -483,3 +483,7 @@ $RECYCLE.BIN/
 .claude/
 Do-An-Chuyen-Nganh-main/TK ADMIN.txt
 landing/TK ADMIN.txt
+
+# Cấu hình chạy trên hosting (chứa mật khẩu database) và khóa mã hóa: không đưa lên GitHub
+web/appsettings.Production.json
+App_Data/
