@@ -22,8 +22,22 @@ public static class ChatText
         ["oke"] = "ok", ["okie"] = "ok", ["okela"] = "ok", ["oki"] = "ok", ["okay"] = "ok",
         ["uk"] = "u", ["uh"] = "u", ["um"] = "u", ["uhm"] = "u", ["un"] = "u",
         ["tks"] = "cam on", ["thanks"] = "cam on", ["thank"] = "cam on", ["thx"] = "cam on", ["camon"] = "cam on",
-        ["sz"] = "size", ["ship"] = "ship", ["vs"] = "voi", ["ntn"] = "nhu the nao", ["bh"] = "bao gio"
+        ["sz"] = "size", ["ship"] = "ship", ["vs"] = "voi", ["ntn"] = "nhu the nao", ["bh"] = "bao gio",
+        // Lời chào gõ sai / kéo dài chữ hay gặp
+        ["helo"] = "hello", ["heloo"] = "hello", ["helloo"] = "hello", ["hellu"] = "hello", ["hallo"] = "hello",
+        ["hii"] = "hi", ["hiii"] = "hi", ["hj"] = "hi", ["hyy"] = "hi", ["heyy"] = "hey",
+        ["aloo"] = "alo", ["alooo"] = "alo", ["allo"] = "alo", ["chaoo"] = "chao"
     };
+
+    /// <summary>Các cụm được coi là lời chào (đã chuẩn hóa: bỏ dấu, đổi teencode).</summary>
+    public static readonly string[] GreetingPhrases =
+    {
+        "alo", "chao", "xin chao", "hello", "hi", "hey", "he lo", "shop oi", "ad oi", "ban oi", "em oi",
+        "good morning", "chao buoi sang", "chao buoi chieu", "chao buoi toi"
+    };
+
+    /// <summary>Câu có lời chào (vd "helo", "chào shop", "alo ad ơi").</summary>
+    public static bool IsGreeting(string normalized) => HasAny(normalized, GreetingPhrases);
 
     /// <summary>
     /// Chữ thường, bỏ dấu, bỏ ký tự đặc biệt, gộp khoảng trắng, đổi teencode ("ko" -> "khong").

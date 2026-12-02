@@ -576,7 +576,9 @@ public class ChatAssistant : IChatAssistant
         "cho", "toi", "minh", "ban", "can", "mua", "tim", "co", "khong", "ko", "gia", "bao", "nhieu",
         "xe", "cua", "la", "va", "voi", "nao", "loai", "hang", "con", "nhe", "a", "oi", "shop", "di",
         "the", "gi", "duoc", "dung", "o", "to", "em", "anh", "chi", "hoi", "muon", "xin", "nay", "do",
-        "alo", "chao", "hello", "hi", "hey", "ad", "admin", "cam", "on", "ok", "oke", "vang", "da", "uk", "u",
+        // (không bỏ "lo" - lò xo, "he" - hệ thống, "sang" - đèn sáng)
+        "alo", "chao", "hello", "hi", "hey", "good", "morning",
+        "ad", "admin", "cam", "on", "ok", "oke", "vang", "da", "uk", "u",
         "nha", "nhe", "vay", "ha", "a", "ah", "thi", "sao", "the", "nua", "them", "ve", "hien", "tai", "dang",
         "lam", "biet", "giup", "tu", "van", "ban", "ai", "tien", "re", "dat", "mac", "tot", "nhat", "cai", "bo",
         // từ hay gặp khi đặt hàng / tra đơn - không dùng để tìm sản phẩm
@@ -709,7 +711,7 @@ public class ChatAssistant : IChatAssistant
         // Mọi câu trả lời trong hàm này đều đi qua Text(...) -> đổi xưng hô, thêm emoji theo cấu hình
         ChatReply Text(string reply) => new(ChatText.Personalize(reply, s), new(), false);
 
-        var greeting = Has("alo", "chao", "xin chao", "hello", "hi", "hey", "shop oi", "ad oi", "ban oi", "em oi");
+        var greeting = ChatText.IsGreeting(q);
         var thanks = Has("cam on");
         var bye = Has("tam biet", "bye", "bai", "hen gap lai");
 
